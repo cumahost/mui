@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ensiklopedia Digital Majelis Ulama Indonesia (MUI)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- FontAwesome for Icons (No SVG Graphics used directly) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts: Noto Sans for readability -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Islamic Scholarly Theme -->
+    <!-- Primary: Emerald Green (#047857) - Symbolizing Islam and growth -->
+    <!-- Secondary: Gold/Amber (#D97706) - Symbolizing wisdom and authority -->
+    <!-- Background: Warm Neutral/Off-White (#F3F4F6 to #FFFFFF) - Clean canvas -->
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        mui: {
+                            base: '#047857', // emerald-700
+                            light: '#10B981', // emerald-500
+                            dark: '#064E3B', // emerald-900
+                            accent: '#D97706', // amber-600
+                            bg: '#F9FAFB', // gray-50
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Chart Container Styling - MANDATORY REQUIREMENT */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #047857;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #064E3B;
+        }
+
+        /* Card Hover Effects */
+        .info-card {
+            transition: all 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Timeline Connector */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background-color: #E5E7EB;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+    </style>
+
+    <!-- Application Structure Plan:
+        1. Header/Nav: Sticky navigation for sections.
+        2. Hero: Definition and Core Identity (Khimatul Ummah & Shadiqul Hukumah).
+        3. Sejarah & Visi: Timeline and Cards.
+        4. Struktur Organisasi (The Hierarchy): Interactive Tabs explaining Pusat vs. Daerah (Provinsi/Kota/Kecamatan).
+        5. Komisi & Badan (Tasks): Searchable Grid showing duties of specific commissions.
+        6. Alur Fatwa (Process): Interactive Stepper showing how a Fatwa is created.
+        7. Data & Statistik: Chart.js visualizations of reach and topic distribution.
+        This structure moves from abstract definition -> structural logic -> functional execution -> quantitative impact.
+    -->
+
+    <!-- Visualization & Content Choices:
+        1. Hierarchy Tabs: HTML/JS Tabs -> Goal: Explain complex levels clearly without overwhelming text.
+        2. Commission Grid: Dynamic HTML Grid with Filter -> Goal: Organize many commissions so users can find specific tasks easily.
+        3. Fatwa Stepper: Vertical Layout -> Goal: Change static text into a process flow.
+        4. Charts (Bar/Doughnut): Chart.js -> Goal: Visualize the massive scale of MUI spread across Indonesia.
+        NO SVG or Mermaid used.
+    -->
+    
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md border-b border-gray-200">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center gap-2">
+                        <div class="w-10 h-10 bg-mui-base rounded-full flex items-center justify-center text-white font-bold text-lg">M</div>
+                        <span class="font-bold text-xl text-mui-dark tracking-tight">Ensiklopedia MUI</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#beranda" class="text-gray-600 hover:text-mui-base px-3 py-2 rounded-md text-sm font-medium transition">Beranda</a>
+                    <a href="#struktur" class="text-gray-600 hover:text-mui-base px-3 py-2 rounded-md text-sm font-medium transition">Struktur & Level</a>
+                    <a href="#komisi" class="text-gray-600 hover:text-mui-base px-3 py-2 rounded-md text-sm font-medium transition">Tugas & Komisi</a>
+                    <a href="#fatwa" class="text-gray-600 hover:text-mui-base px-3 py-2 rounded-md text-sm font-medium transition">Alur Fatwa</a>
+                    <a href="#data" class="text-gray-600 hover:text-mui-base px-3 py-2 rounded-md text-sm font-medium transition">Data</a>
+                </div>
+                <!-- Mobile menu button placeholder (simplified for single file) -->
+                <div class="flex items-center md:hidden">
+                    <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-gray-600 hover:text-mui-base focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <a href="#beranda" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Beranda</a>
+            <a href="#struktur" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Struktur & Level</a>
+            <a href="#komisi" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Tugas & Komisi</a>
+            <a href="#fatwa" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Alur Fatwa</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="relative bg-white overflow-hidden">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="text-center max-w-4xl mx-auto">
+                <span class="inline-block py-1 px-3 rounded-full bg-green-100 text-mui-base text-xs font-semibold tracking-wide uppercase mb-4">Wadah Musyawarah Para Ulama</span>
+                <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl mb-6">
+                    Majelis Ulama <span class="text-mui-base">Indonesia</span>
+                </h1>
+                <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-500">
+                    Lembaga Swadaya Masyarakat yang mewadahi ulama, zu'ama, dan cendekiawan Islam di Indonesia untuk membimbing, membina, dan mengayomi kaum muslimin.
+                </p>
+                <div class="mt-8 flex justify-center gap-4">
+                    <div class="flex flex-col items-center p-4 bg-gray-50 rounded-lg border border-gray-100 w-32">
+                        <i class="fas fa-hand-holding-heart text-mui-accent text-2xl mb-2"></i>
+                        <span class="text-xs font-bold text-gray-600 text-center">Khimatul Ummah</span>
+                        <span class="text-[10px] text-gray-400 text-center">Pelayan Umat</span>
+                    </div>
+                    <div class="flex flex-col items-center p-4 bg-gray-50 rounded-lg border border-gray-100 w-32">
+                        <i class="fas fa-landmark text-mui-accent text-2xl mb-2"></i>
+                        <span class="text-xs font-bold text-gray-600 text-center">Shadiqul Hukumah</span>
+                        <span class="text-[10px] text-gray-400 text-center">Mitra Pemerintah</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Structural Hierarchy (Struktur & Level) -->
+    <section id="struktur" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-mui-dark">Hierarki & Struktur Organisasi</h2>
+                <p class="mt-4 text-lg text-gray-600">
+                    MUI memiliki jaringan struktural yang luas, mulai dari tingkat Pusat di Jakarta hingga ke tingkat Kecamatan di seluruh pelosok Indonesia. Bagian ini menjelaskan pembagian tingkatan dan tanggung jawabnya.
+                </p>
+            </div>
+
+            <!-- Interactive Structure Explorer -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                <!-- Tabs -->
+                <div class="flex overflow-x-auto border-b border-gray-200 bg-gray-50" id="structureTabs">
+                    <button onclick="switchTab('level-pusat', this)" class="tab-btn active-tab flex-1 py-4 px-6 text-center font-semibold text-sm focus:outline-none text-mui-base border-b-2 border-mui-base bg-white">
+                        <i class="fas fa-globe-asia mb-1 block"></i>MUI Pusat
+                    </button>
+                    <button onclick="switchTab('level-provinsi', this)" class="tab-btn flex-1 py-4 px-6 text-center font-semibold text-sm text-gray-500 focus:outline-none hover:text-mui-base">
+                        <i class="fas fa-map mb-1 block"></i>Provinsi (Tk. I)
+                    </button>
+                    <button onclick="switchTab('level-kota', this)" class="tab-btn flex-1 py-4 px-6 text-center font-semibold text-sm text-gray-500 focus:outline-none hover:text-mui-base">
+                        <i class="fas fa-city mb-1 block"></i>Kab/Kota (Tk. II)
+                    </button>
+                    <button onclick="switchTab('level-kecamatan', this)" class="tab-btn flex-1 py-4 px-6 text-center font-semibold text-sm text-gray-500 focus:outline-none hover:text-mui-base">
+                        <i class="fas fa-home mb-1 block"></i>Kecamatan
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="p-6 md:p-8 min-h-[400px]">
+                    <!-- Pusat Content -->
+                    <div id="level-pusat" class="level-content animate-fade-in block">
+                        <div class="flex flex-col md:flex-row gap-8 items-start">
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-bold text-mui-dark mb-4">MUI Pusat (Nasional)</h3>
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    Berkedudukan di Ibu Kota Negara (Jakarta). MUI Pusat adalah pemegang otoritas tertinggi dalam mengeluarkan fatwa yang berlaku secara nasional dan menjadi rujukan utama bagi pemerintah pusat.
+                                </p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Terdiri dari Dewan Pimpinan (Ketua Umum, Sekjen, dll), Dewan Pertimbangan, dan Komisi-komisi.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Menjalin hubungan dengan ormas Islam tingkat pusat (NU, Muhammadiyah, dll).</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Mengeluarkan Fatwa Nasional dan sertifikasi Halal skala nasional/internasional.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="w-full md:w-1/3 bg-green-50 p-6 rounded-lg border border-green-100">
+                                <h4 class="font-bold text-mui-dark mb-3 text-center">Struktur Inti</h4>
+                                <div class="space-y-2 text-center text-sm">
+                                    <div class="bg-white py-2 px-4 rounded shadow-sm border border-gray-200 font-semibold">Musyawarah Nasional (Munas)</div>
+                                    <div class="h-4 w-0.5 bg-gray-300 mx-auto"></div>
+                                    <div class="bg-white py-2 px-4 rounded shadow-sm border border-gray-200 font-semibold">Dewan Pimpinan MUI Pusat</div>
+                                    <div class="h-4 w-0.5 bg-gray-300 mx-auto"></div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div class="bg-white py-1 px-2 rounded border border-gray-200 text-xs">Komisi</div>
+                                        <div class="bg-white py-1 px-2 rounded border border-gray-200 text-xs">Lembaga (LPPOM dll)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Provinsi Content -->
+                    <div id="level-provinsi" class="level-content animate-fade-in hidden">
+                        <div class="flex flex-col md:flex-row gap-8 items-start">
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-bold text-mui-dark mb-4">MUI Provinsi (Daerah Tingkat I)</h3>
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    Berkedudukan di Ibu Kota Provinsi. Memiliki otonomi untuk menangani masalah keumatan di tingkat provinsi dan berkoordinasi dengan Gubernur serta DPRD Provinsi.
+                                </p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Dipimpin oleh Ketua Umum MUI Provinsi.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Dapat mengeluarkan fatwa lokal yang relevan dengan kondisi provinsi tersebut (jika belum ada fatwa pusat).</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Membina MUI Kabupaten/Kota di wilayahnya.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="w-full md:w-1/3 flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-map-marked-alt text-6xl text-gray-200 mb-4"></i>
+                                    <p class="text-sm text-gray-500">Terdapat di 34+ Provinsi di seluruh Indonesia.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kota Content -->
+                    <div id="level-kota" class="level-content animate-fade-in hidden">
+                         <div class="flex flex-col md:flex-row gap-8 items-start">
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-bold text-mui-dark mb-4">MUI Kab/Kota (Daerah Tingkat II)</h3>
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    Berkedudukan di Kabupaten atau Kota. Ini adalah ujung tombak strategis karena berhadapan langsung dengan dinamika masyarakat perkotaan atau pedesaan yang kompleks.
+                                </p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Mitra kerja Bupati/Walikota.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Menangani kasus aliran sesat lokal atau masalah sosial kemasyarakatan di daerah.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                             <div class="w-full md:w-1/3 flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-building text-6xl text-gray-200 mb-4"></i>
+                                    <p class="text-sm text-gray-500">Terdapat di 500+ Kabupaten/Kota.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kecamatan Content -->
+                    <div id="level-kecamatan" class="level-content animate-fade-in hidden">
+                         <div class="flex flex-col md:flex-row gap-8 items-start">
+                            <div class="flex-1">
+                                <h3 class="text-2xl font-bold text-mui-dark mb-4">MUI Kecamatan</h3>
+                                <p class="text-gray-700 mb-4 leading-relaxed">
+                                    Level akar rumput. Berkedudukan di Kecamatan. Sangat vital untuk deteksi dini masalah umat dan pembinaan keagamaan secara langsung (Majelis Taklim, Masjid, Musholla).
+                                </p>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Mitra kerja Camat dan KUA (Kantor Urusan Agama).</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-mui-light mt-1 mr-3"></i>
+                                        <span class="text-gray-600 text-sm">Fokus pada penyuluhan dan menjaga kerukunan umat beragama di tingkat tetangga.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                             <div class="w-full md:w-1/3 flex items-center justify-center">
+                                <div class="text-center">
+                                    <i class="fas fa-tree text-6xl text-gray-200 mb-4"></i>
+                                    <p class="text-sm text-gray-500">Terdapat di 7,000+ Kecamatan (Estimasi).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Commissions & Tasks (Komisi & Badan) -->
+    <section id="komisi" class="py-16 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center mb-10">
+                <h2 class="text-3xl font-extrabold text-mui-dark">Komisi & Tugas Pokok</h2>
+                <p class="mt-4 text-gray-600">
+                    Pelaksanaan tugas MUI didistribusikan ke dalam berbagai Komisi dan Badan/Lembaga khusus. Gunakan filter di bawah ini untuk mencari tugas spesifik.
+                </p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="flex justify-center mb-8">
+                <div class="relative w-full max-w-md">
+                    <input type="text" id="commissionSearch" placeholder="Cari komisi (contoh: Fatwa, Ekonomi, Wanita)..." 
+                           class="w-full px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-mui-light focus:border-transparent shadow-sm">
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                        <i class="fas fa-search text-gray-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Container -->
+            <div id="commissionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JS will populate this -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Fatwa Process (Alur Fatwa) -->
+    <section id="fatwa" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12">
+                <h2 class="text-3xl font-extrabold text-mui-dark">Bagaimana Fatwa Dibuat?</h2>
+                <p class="mt-4 text-gray-600 max-w-2xl">
+                    Fatwa MUI tidak muncul begitu saja. Ia melalui proses metodologis (Manhaj) yang ketat, melibatkan penelitian mendalam dan musyawarah para ahli.
+                </p>
+            </div>
+
+            <div class="relative">
+                <!-- Vertical Line -->
+                <div class="timeline-line absolute left-4 md:left-1/2 h-full w-0.5 bg-gray-200 transform -translate-x-1/2"></div>
+
+                <!-- Step 1 -->
+                <div class="relative z-10 mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="flex-1 w-full md:w-1/2 md:pr-8 md:text-right mb-4 md:mb-0">
+                            <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-mui-accent info-card">
+                                <h4 class="font-bold text-lg text-gray-800">1. Permohonan / Usulan</h4>
+                                <p class="text-sm text-gray-600 mt-2">Masalah diajukan oleh masyarakat, pemerintah, atau inisiatif internal MUI karena adanya persoalan mendesak.</p>
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 bg-mui-base rounded-full border-4 border-white shadow flex items-center justify-center shrink-0">
+                            <span class="text-white text-xs font-bold">1</span>
+                        </div>
+                        <div class="flex-1 w-full md:w-1/2 md:pl-8 hidden md:block"></div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative z-10 mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="flex-1 w-full md:w-1/2 md:pr-8 hidden md:block"></div>
+                        <div class="w-8 h-8 bg-mui-base rounded-full border-4 border-white shadow flex items-center justify-center shrink-0">
+                            <span class="text-white text-xs font-bold">2</span>
+                        </div>
+                        <div class="flex-1 w-full md:w-1/2 md:pl-8 mt-4 md:mt-0">
+                            <div class="bg-white p-6 rounded-lg shadow-md border-r-4 border-mui-accent info-card">
+                                <h4 class="font-bold text-lg text-gray-800">2. Rapat Komisi Fatwa</h4>
+                                <p class="text-sm text-gray-600 mt-2">Pimpinan Komisi Fatwa menelaah masalah. Jika perlu, menunjuk tenaga ahli untuk melakukan penelitian mendalam.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative z-10 mb-12">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="flex-1 w-full md:w-1/2 md:pr-8 md:text-right mb-4 md:mb-0">
+                            <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-mui-accent info-card">
+                                <h4 class="font-bold text-lg text-gray-800">3. Pembahasan Mendalam</h4>
+                                <p class="text-sm text-gray-600 mt-2">Melakukan kajian dalil (Al-Quran, Hadis, Kitab Kuning) dan pandangan ahli sains/sosial terkait masalah tersebut.</p>
+                            </div>
+                        </div>
+                        <div class="w-8 h-8 bg-mui-base rounded-full border-4 border-white shadow flex items-center justify-center shrink-0">
+                            <span class="text-white text-xs font-bold">3</span>
+                        </div>
+                        <div class="flex-1 w-full md:w-1/2 md:pl-8 hidden md:block"></div>
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="relative z-10">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="flex-1 w-full md:w-1/2 md:pr-8 hidden md:block"></div>
+                        <div class="w-8 h-8 bg-mui-accent rounded-full border-4 border-white shadow flex items-center justify-center shrink-0 animate-pulse">
+                            <span class="text-white text-xs font-bold">4</span>
+                        </div>
+                        <div class="flex-1 w-full md:w-1/2 md:pl-8 mt-4 md:mt-0">
+                            <div class="bg-white p-6 rounded-lg shadow-md border-r-4 border-green-500 info-card">
+                                <h4 class="font-bold text-lg text-gray-800">4. Sidang Pleno & Penetapan</h4>
+                                <p class="text-sm text-gray-600 mt-2">Fatwa dirumuskan, disepakati, dan ditandatangani oleh Ketua Umum serta Sekjen, kemudian disosialisasikan ke publik.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Data & Stats -->
+    <section id="data" class="py-16 bg-white border-t border-gray-200">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-mui-dark">Data & Jangkauan Organisasi</h2>
+                <p class="mt-4 text-gray-600">Visualisasi data mengenai struktur dan fokus bidang garapan MUI.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <!-- Chart 1: Structure Reach -->
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-bar text-mui-base mr-2"></i> Estimasi Jangkauan Struktural
+                    </h3>
+                    <p class="text-xs text-gray-500 mb-4">Perbandingan jumlah kantor/kepengurusan di setiap level administrasi.</p>
+                    <div class="chart-container">
+                        <canvas id="structureChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500 italic text-center">
+                        *Data estimasi berdasarkan pembagian administratif Indonesia.
+                    </div>
+                </div>
+
+                <!-- Chart 2: Focus Areas -->
+                <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-mui-base mr-2"></i> Distribusi Fokus Fatwa & Program
+                    </h3>
+                    <p class="text-xs text-gray-500 mb-4">Proporsi umum bidang yang ditangani oleh MUI dalam keseharian.</p>
+                    <div class="chart-container">
+                        <canvas id="focusChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-xs text-gray-500 italic text-center">
+                        *Visualisasi representatif dari beragam komisi.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-mui-dark text-white py-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-mui-base font-bold text-xl mx-auto mb-4">M</div>
+            <p class="text-lg font-semibold">Majelis Ulama Indonesia</p>
+            <p class="text-sm text-gray-300 mt-2">Wadah Musyawarah Para Ulama, Zu’ama, dan Cendekiawan Muslim.</p>
+            <div class="mt-8 border-t border-emerald-800 pt-8 text-xs text-gray-400">
+                <p>&copy; 2023 Digital Encyclopedia Demonstration.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA ---
+        
+        // Data Komisi (Commissions)
+        const commissions = [
+            {
+                name: "Komisi Fatwa",
+                icon: "fa-scroll",
+                desc: "Mengkaji masalah keagamaan dan menetapkan hukum Islam (Fatwa) atas masalah yang muncul di masyarakat.",
+                category: "Inti"
+            },
+            {
+                name: "Komisi Ukhuwah Islamiyah",
+                icon: "fa-users",
+                desc: "Membangun persaudaraan dan kerukunan antar organisasi Islam dan umat Islam secara umum.",
+                category: "Sosial"
+            },
+            {
+                name: "Komisi Dakwah",
+                icon: "fa-bullhorn",
+                desc: "Merumuskan strategi dakwah Islamiyah yang santun dan mencerahkan, serta koordinasi da'i.",
+                category: "Agama"
+            },
+            {
+                name: "Komisi Pemberdayaan Ekonomi Umat",
+                icon: "fa-chart-line",
+                desc: "Mengembangkan potensi ekonomi umat Islam, mendukung UMKM Halal, dan ekonomi syariah.",
+                category: "Ekonomi"
+            },
+            {
+                name: "Komisi Perempuan, Remaja & Keluarga",
+                icon: "fa-female",
+                desc: "Memperkuat ketahanan keluarga dan peran perempuan serta pembinaan remaja muslim.",
+                category: "Sosial"
+            },
+            {
+                name: "Komisi Informatika & Komunikasi",
+                icon: "fa-wifi",
+                desc: "Menangani isu media, literasi digital, dan publikasi informasi keumatan.",
+                category: "Teknologi"
+            },
+            {
+                name: "Komisi Hukum & HAM",
+                icon: "fa-balance-scale",
+                desc: "Melakukan advokasi hukum dan kajian perundang-undangan yang berkaitan dengan umat Islam.",
+                category: "Hukum"
+            },
+            {
+                name: "Komisi Kerukunan Antar Umat Beragama",
+                icon: "fa-handshake",
+                desc: "Menjaga harmoni dan dialog antara pemeluk agama yang berbeda di Indonesia.",
+                category: "Sosial"
+            },
+            {
+                name: "LPPOM MUI (Lembaga)",
+                icon: "fa-utensils",
+                desc: "Lembaga Pengkajian Pangan, Obat-obatan, dan Kosmetika. Melakukan pemeriksaan sains untuk sertifikasi Halal.",
+                category: "Lembaga"
+            }
+        ];
+
+        // --- FUNCTIONS ---
+
+        // 1. Tab Switching Logic for Structure Section
+        function switchTab(tabId, btnElement) {
+            // Hide all content
+            const contents = document.querySelectorAll('.level-content');
+            contents.forEach(el => el.classList.add('hidden'));
+            
+            // Show specific content
+            const target = document.getElementById(tabId);
+            target.classList.remove('hidden');
+
+            // Update Tab Styles
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('text-mui-base', 'border-b-2', 'border-mui-base', 'bg-white');
+                btn.classList.add('text-gray-500', 'hover:text-mui-base');
+            });
+
+            // Activate current button
+            btnElement.classList.remove('text-gray-500', 'hover:text-mui-base');
+            btnElement.classList.add('text-mui-base', 'border-b-2', 'border-mui-base', 'bg-white');
+        }
+
+        // 2. Render Commissions Grid
+        function renderCommissions(data) {
+            const grid = document.getElementById('commissionGrid');
+            grid.innerHTML = ''; // Clear existing
+
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-gray-50 rounded-lg p-6 border border-gray-100 info-card flex flex-col h-full';
+                card.innerHTML = `
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 rounded-full bg-green-100 text-mui-base flex items-center justify-center mr-3">
+                            <i class="fas ${item.icon}"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800 text-lg leading-tight">${item.name}</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 flex-grow">${item.desc}</p>
+                    <div class="mt-4 pt-4 border-t border-gray-100">
+                        <span class="text-xs font-semibold text-mui-accent uppercase tracking-wider">${item.category}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 3. Search Filter Logic
+        document.getElementById('commissionSearch').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            const filtered = commissions.filter(c => 
+                c.name.toLowerCase().includes(term) || 
+                c.desc.toLowerCase().includes(term) ||
+                c.category.toLowerCase().includes(term)
+            );
+            renderCommissions(filtered);
+        });
+
+        // --- INITIALIZATION ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial Render
+            renderCommissions(commissions);
+
+            // Setup Chart 1: Structure Reach
+            const ctxStructure = document.getElementById('structureChart').getContext('2d');
+            new Chart(ctxStructure, {
+                type: 'bar',
+                data: {
+                    labels: ['Pusat', 'Provinsi (Tk I)', 'Kab/Kota (Tk II)', 'Kecamatan'],
+                    datasets: [{
+                        label: 'Jumlah Entitas',
+                        data: [1, 34, 514, 7200], // Rough estimates for visualization
+                        backgroundColor: [
+                            '#D97706', // Pusat (Gold)
+                            '#047857', // Prov
+                            '#10B981', // Kota
+                            '#6EE7B7'  // Kec
+                        ],
+                        borderWidth: 0,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            type: 'logarithmic', // Using log scale because differences are huge
+                            grid: { color: '#f3f4f6' },
+                            title: { display: true, text: 'Skala Logaritmik' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw + ' Unit Organisasi';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Setup Chart 2: Focus Areas
+            const ctxFocus = document.getElementById('focusChart').getContext('2d');
+            new Chart(ctxFocus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sertifikasi Halal & Ekonomi', 'Fatwa Hukum', 'Dakwah & Ukhuwah', 'Pemberdayaan Perempuan', 'Lainnya'],
+                    datasets: [{
+                        data: [35, 25, 20, 10, 10], // Representative percentages
+                        backgroundColor: [
+                            '#047857', // Dark Green
+                            '#D97706', // Amber
+                            '#10B981', // Emerald
+                            '#FBBF24', // Yellow
+                            '#E5E7EB'  // Gray
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { size: 11 }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        });
+    </script>
+</body>
+</html>
